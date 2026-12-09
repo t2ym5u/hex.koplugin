@@ -9,6 +9,7 @@ local C_LINE      = Blitbuffer.COLOR_BLACK
 local C_BLACK     = Blitbuffer.COLOR_BLACK
 local C_WHITE     = Blitbuffer.COLOR_WHITE
 local C_CHAIN     = Blitbuffer.COLOR_GRAY_B   -- cells of the winning chain
+local C_SUGGEST   = Blitbuffer.COLOR_GRAY_9   -- cell of the suggested move
 
 local SQRT3 = math.sqrt(3)
 
@@ -29,6 +30,7 @@ local SQRT3 = math.sqrt(3)
 
 local HexBoardWidget = InputContainer:extend{
     board        = nil,
+    suggestion   = nil,  -- { r, c } marked by "Suggest a move", not played
     onCellAction = nil,  -- callback(r, c)
     max_width    = 300,
     max_height   = 300,
@@ -230,6 +232,7 @@ function HexBoardWidget:paintTo(bb, x, y)
     local stone_r = math.floor(self.hw * 0.78)
     local ring = math.max(2, math.floor(stone_r * 0.22))
     local last = board:lastCell()
+    local sug = self.suggestion
 
     for r = 1, n do
         for c = 1, n do
@@ -237,9 +240,16 @@ function HexBoardWidget:paintTo(bb, x, y)
             cx, cy = x + cx, y + cy
             local i = (r - 1) * n + c
             fillPolygon(bb, hexPoints(cx, cy, s), C_LINE)
-            fillPolygon(bb, hexPoints(cx, cy, inner), board:isChainCell(i) and C_CHAIN or C_BG)
+            local suggested = sug and sug.r == r and sug.c == c
+            fillPolygon(bb, hexPoints(cx, cy, inner),
+                board:isChainCell(i) and C_CHAIN or suggested and C_SUGGEST or C_BG)
             local v = board.cells[i]
             local px, py = math.floor(cx + 0.5), math.floor(cy + 0.5)
+            if suggested then
+                -- Suggested move: a grey cell with a small target ring
+                -- (a full-size ring would read as a White stone).
+                bb:paintCircle(px, py, math.floor(stone_r * 0.45), C_BLACK, math.max(2, math.floor(ring * 0.6)))
+            end
             if v == 1 then
                 bb:paintCircle(px, py, stone_r, C_BLACK)
             elseif v == 2 then

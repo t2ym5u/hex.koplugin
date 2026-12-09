@@ -19,4 +19,8 @@ return {
     ["2 players"]                           = { fr = "2 joueurs", es = "2 jugadores", de = "2 Spieler" },
     ["Players"]                             = { fr = "Joueurs", es = "Jugadores", de = "Spieler" },
     ["1 player (vs AI)"]                    = { fr = "1 joueur (contre l'IA)", es = "1 jugador (contra la IA)", de = "1 Spieler (gegen KI)" },
+    ["Suggest a move"] = { fr = "Suggérer un coup", es = "Sugerir una jugada", de = "Zug vorschlagen" },
+    ["Thinking…"] = { fr = "Réflexion…", es = "Pensando…", de = "Denke nach…" },
+    ["Suggested move highlighted"] = { fr = "Coup suggéré en surbrillance", es = "Jugada sugerida resaltada", de = "Vorgeschlagener Zug hervorgehoben" },
+    ["Suggested move: Swap"] = { fr = "Coup suggéré : Échanger", es = "Jugada sugerida: Cambiar", de = "Vorgeschlagener Zug: Tauschen" },
 }
