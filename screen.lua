@@ -63,6 +63,11 @@ Astuce : deux pierres séparées par deux cases vides communes (un « pont ») n
 
 local HexScreen = ScreenBase:extend{}
 
+-- Closing the game drops the AI's search tree (ai.lua, releaseTree).
+function HexScreen:onCloseWidget()
+    if HexAI.releaseTree then HexAI.releaseTree() end
+end
+
 -- ---------------------------------------------------------------------------
 -- Lifecycle
 -- ---------------------------------------------------------------------------
@@ -191,7 +196,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function HexScreen:_afterMove(result)
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self.plugin:saveState(self:serializeState())
     self:updateStatus()
     if result == "won" then
@@ -228,7 +233,7 @@ function HexScreen:onUndo()
     if self.plugin:getSetting("players", 1) == 1 then
         while self:_isAITurn() and self.board:undo() do end
     end
-    self.board_widget:refresh()
+    self.board_widget:refresh(self)
     self.plugin:saveState(self:serializeState())
     self:updateStatus()
     -- Undoing the AI's opening leaves it to move again.
@@ -256,6 +261,8 @@ function HexScreen:triggerAI()
         else
             result = board:playIndex(move.cell)
         end
+        -- A zoomed board shows the AI's stone (or the swapped one), wherever it is.
+        self:revealOnZoom(board:lastCell())
         self:_afterMove(result)
         if move.swap then
             self:updateStatus(_("The AI swapped your opening stone. Your move."))
@@ -305,11 +312,20 @@ function HexScreen:findSuggestion()
     return { r = r, c = c, cell = move.cell }
 end
 
+-- Moves a zoomed board's view (common/board_zoom.lua) onto cell i (the
+-- board's index, row by row); locate places a cell by (r, c).
+function HexScreen:revealOnZoom(i)
+    local zoom = rawget(self, "board_zoom")
+    if zoom and i then zoom:reveal(self.board:rc(i)) end
+end
+
 function HexScreen:showSuggestion()
     local move = self:canSuggest() and self:findSuggestion()
     if move then
         self.suggestion = move
         self.board_widget.suggestion = move
+        -- A zoomed board moves its view onto the suggested cell.
+        self:revealOnZoom(move.cell)
     end
     self:updateStatus()
 end

@@ -141,8 +141,10 @@ function HexBoardWidget:onTap(_, ges)
     return true
 end
 
-function HexBoardWidget:refresh()
-    UIManager:setDirty(self, function()
+-- `parent` is the screen: UIManager repaints top-level widgets only, so
+-- marking the board itself dirty would refresh the old pixels.
+function HexBoardWidget:refresh(parent)
+    UIManager:setDirty(parent or self, function()
         local rect = self.paint_rect
         return "ui", Geom:new{ x = rect.x, y = rect.y, w = rect.w, h = rect.h }
     end)
@@ -155,7 +157,8 @@ end
 function HexBoardWidget:_paintBands(bb, x, y)
     local n, s, hw = self.n, self.s, self.hw
     local band, bh = self.band, self.band_h
-    local t = math.max(2, math.floor(band * 0.35))   -- outline of the hollow bands
+    -- Display setting: thick grid lines (game_display.lua, loaded by the screen).
+    local t = require("game_display").lineWidth(math.max(2, math.floor(band * 0.35)))   -- outline of the hollow bands
 
     -- Top and bottom: Black's edges, solid.
     local top, bottom = {}, {}
@@ -227,7 +230,7 @@ function HexBoardWidget:paintTo(bb, x, y)
     self:_paintBands(bb, x, y)
 
     local board, n, s = self.board, self.n, self.s
-    local lw = math.max(1, math.floor(s * 0.06))     -- grid line, per side
+    local lw = require("game_display").lineWidth(math.max(1, math.floor(s * 0.06)))  -- grid line, per side
     local inner = s - lw / 0.866
     local stone_r = math.floor(self.hw * 0.78)
     local ring = math.max(2, math.floor(stone_r * 0.22))

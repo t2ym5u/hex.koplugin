@@ -454,4 +454,11 @@ function HexAI.chooseMove(board, level)
     return { cell = cell }, iters
 end
 
+-- The tree kept between Hard's moves (several MB on a large board) is only
+-- worth keeping while the game is open: the screen drops it when it closes,
+-- or it would stay in memory, the module staying loaded, until the next game.
+function HexAI.releaseTree()
+    last_tree = nil
+end
+
 return HexAI
